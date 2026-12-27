@@ -1,0 +1,12 @@
+{
+  "name": "Agape Bible Reading Tracker",
+  "short_name": "Agape",
+  "description": "Grow in faith, one day at a time.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F1F8F2",
+  "theme_color": "#355E45",
+  "icons": [
+    { "src": "assets/icons/agape-logo.png", "sizes": "2000x2000", "type": "image/png" }
+  ]
+}

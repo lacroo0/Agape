@@ -1,0 +1,16 @@
+/* Tablet and desktop: two columns, then a sidebar. */
+@media (min-width: 40rem) {
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .stats { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 60rem) {
+  body { padding-left: 13rem; }
+  .brand { position: fixed; top: 0; left: 0; width: 13rem; padding: var(--s5) var(--s4); z-index: 11; }
+  #nav { inset: 0 auto 0 0; width: 13rem; grid-template-columns: 1fr; align-content: start; gap: var(--s1); padding: 6rem var(--s3) var(--s3); border: 0; border-right: 1px solid var(--border); }
+  #nav a { flex-direction: row; gap: var(--s3); padding: var(--s3); font-size: .95rem; }
+  main { padding: var(--s6) var(--s5); }
+  .schedule-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+  #toasts { bottom: var(--s5); left: 14rem; }
+}
+.schedule-layout { display: flex; flex-direction: column; gap: var(--s4); }
+@media (min-width: 60rem) { .schedule-layout { display: grid; } }

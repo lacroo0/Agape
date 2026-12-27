@@ -1,0 +1,163 @@
+/** Settings: appearance, reminders, schedule, data. */
+(() => {
+  const { h, formatDate, plural, today } = Agape.utils;
+  const store = Agape.store;
+  const ui = Agape.ui;
+  const { notifier } = Agape.reminders;
+
+  const save = (mutator) => ui.attempt(() => store.updateSettings(mutator));
+
+  function download(name, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+    const link = h('a', { href: url, download: name });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  const exportBackup = () => download(`agape-backup-${today()}.json`, store.createBackup());
+
+  const summary = (data) => `${plural(Object.keys(data.schedule).length, 'scheduled day')}, ${
+    plural(Object.values(data.completions).reduce((n, c) => n + c.oldTestamentCompleted + c.newTestamentCompleted, 0), 'completed reading')}, ${
+    plural(data.reflections.length, 'reflection')}`;
+
+  async function restoreFrom(file) {
+    try {
+      const { data, exportedAt } = store.parseBackup(await file.text());
+      ui.modal({
+        title: 'Restore this backup?',
+        body: [
+          h('p', {}, `Backup${exportedAt ? ` from ${new Date(exportedAt).toLocaleString()}` : ''}: ${summary(data)}.`),
+          h('p', {}, `It will replace what is on this device: ${summary(store.state)}.`),
+          h('button', { type: 'button', class: 'btn', onclick: exportBackup }, 'Download current data first'),
+        ],
+        actions: [
+          { label: 'Cancel', onClick: (close) => close() },
+          { label: 'Replace my data', kind: 'danger', onClick: (close) => { if (ui.attempt(() => store.restore(data))) { close(); ui.toast('Backup restored'); } } },
+        ],
+      });
+    } catch (error) {
+      ui.toast(error.message, true);
+    }
+  }
+
+  function resetAll() {
+    const input = h('input', { type: 'text', autocomplete: 'off', 'aria-label': 'Type RESET to confirm' });
+    ui.modal({
+      title: 'Reset all data?',
+      body: [
+        h('p', {}, `This permanently erases ${summary(store.state)} and your settings.`),
+        h('button', { type: 'button', class: 'btn', onclick: exportBackup }, 'Download a backup first'),
+        h('label', { class: 'field' }, 'Type RESET to confirm', input),
+      ],
+      actions: [
+        { label: 'Cancel', onClick: (close) => close() },
+        {
+          label: 'Erase everything', kind: 'danger',
+          onClick: (close) => {
+            if (input.value.trim() !== 'RESET') { ui.toast('Type RESET to confirm.', true); return; }
+            if (ui.attempt(() => store.reset())) { close(); ui.toast('All data erased'); }
+          },
+        },
+      ],
+    });
+  }
+
+  function filePicker(label, accept, onFile, kind = '') {
+    const input = h('input', {
+      type: 'file', accept, class: 'visually-hidden',
+      onchange: (e) => { const [file] = e.target.files; e.target.value = ''; if (file) onFile(file); },
+    });
+    return h('label', { class: `btn ${kind}` }, label, input);
+  }
+
+  async function enableReminder(enabled, checkbox) {
+    if (enabled) {
+      if (!notifier.supported()) { checkbox.checked = false; ui.toast('This browser does not support notifications.', true); return; }
+      if (await notifier.request() !== 'granted') {
+        checkbox.checked = false;
+        ui.toast('Notification permission was not granted. Allow it in your browser settings.', true);
+        return;
+      }
+    }
+    save((s) => { s.reminder.enabled = enabled; });
+    await Agape.reminders.syncSchedule();
+    Agape.reminders.check();
+  }
+
+  async function testNotification() {
+    try {
+      if (!notifier.supported()) throw new Error('This browser does not support notifications.');
+      if (await notifier.request() !== 'granted') throw new Error('Notification permission was not granted.');
+      await notifier.show('Agape', 'This is a test reminder.');
+      ui.toast('Test sent. If nothing appeared, check your device notification settings.');
+    } catch (error) {
+      ui.toast(error.message, true);
+    }
+  }
+
+  const check = (label, checked, onchange) => h('label', { class: 'check' },
+    h('input', { type: 'checkbox', checked, onchange: (e) => onchange(e.target.checked, e.target) }), label);
+
+  function scheduleTable() {
+    const entries = Object.values(store.state.schedule).sort((a, b) => a.date.localeCompare(b.date));
+    ui.modal({
+      title: 'Saved schedule',
+      body: h('div', { class: 'table-wrap' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Date', 'Old Testament', 'New Testament / Psalms'].map((t) => h('th', {}, t)))),
+        h('tbody', {}, entries.map((e) => h('tr', {},
+          h('td', {}, formatDate(e.date, { month: 'short', day: 'numeric', year: 'numeric' })),
+          h('td', {}, e.oldTestament || '—'), h('td', {}, e.newTestament || '—')))))),
+      actions: [{ label: 'Close', kind: 'primary', onClick: (close) => close() }],
+    });
+  }
+
+  Agape.views = Agape.views || {};
+  Agape.views.settings = () => {
+    const { theme, markMissed, reminder } = store.state.settings;
+    const count = Object.keys(store.state.schedule).length;
+    const permission = notifier.permission();
+    return [
+      h('header', { class: 'page-header' }, h('h1', {}, 'Settings')),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Appearance'),
+        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme' }, ['light', 'dark'].map((value) =>
+          h('button', { type: 'button', class: `btn${theme === value ? ' primary' : ''}`, 'aria-pressed': String(theme === value),
+            onclick: () => save((s) => { s.theme = value; }) }, value === 'light' ? 'Light' : 'Dark'))),
+        check('Show past unread days as "Missed"', markMissed, (v) => save((s) => { s.markMissed = v; }))),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Reminders'),
+        check('Daily reminder', reminder.enabled, enableReminder),
+        h('label', { class: 'field' }, 'Reminder time',
+          h('input', { type: 'time', value: reminder.time, onchange: (e) => {
+            if (!e.target.value) return;
+            if (save((s) => { s.reminder.time = e.target.value; })) {
+              try { localStorage.removeItem('agape.reminderFired'); } catch {}
+              Agape.reminders.syncSchedule();
+              Agape.reminders.check();
+              ui.toast('Reminder time saved');
+            }
+          } })),
+        check('Skip the reminder when today is already done', reminder.onlyIfPending, (v) => save((s) => { s.reminder.onlyIfPending = v; })),
+        h('button', { type: 'button', class: 'btn', onclick: testNotification }, 'Send test notification'),
+        h('p', { class: 'muted small' }, `Permission: ${permission}.`),
+        h('p', { class: 'notice small' }, Agape.dbCore?.isNativeAndroid?.()
+          ? 'Daily reminders use Android local notifications. Delivery timing can still be delayed by device battery optimization or Doze settings.'
+          : 'Reminders are not guaranteed. This web version can only notify you while Agape is open (a background tab may be delayed or paused by your device). If you open it after the set time, you are reminded then. For a dependable alarm, also set one in your phone\'s clock or calendar.')),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Reading schedule'),
+        h('p', { class: 'muted' }, count ? `${plural(count, 'day')} saved.` : 'No schedule imported yet.'),
+        h('div', { class: 'row' },
+          filePicker('Import Excel (.xlsx)', '.xlsx', Agape.importer.fromFile, 'primary'),
+          count > 0 && h('button', { type: 'button', class: 'btn', onclick: scheduleTable }, 'Review entries'))),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Your data'),
+        h('p', { class: 'muted small' }, 'Everything stays in this browser. Clearing browser data erases it, so export a backup now and then. Backups include your reflections in readable text.'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn', onclick: exportBackup }, 'Export backup (JSON)'),
+          filePicker('Restore backup', '.json,application/json', restoreFrom),
+          h('button', { type: 'button', class: 'btn danger-text', onclick: resetAll }, 'Reset all data'))),
+    ];
+  };
+})();
