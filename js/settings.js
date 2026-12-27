@@ -82,7 +82,6 @@
       }
     }
     save((s) => { s.reminder.enabled = enabled; });
-    await Agape.reminders.syncSchedule();
     Agape.reminders.check();
   }
 
@@ -113,6 +112,43 @@
     });
   }
 
+  function firebaseCard() {
+    const sync = Agape.firebaseSync;
+    if (!sync) return null;
+    const { configured, available, user, syncState, lastError, lastSyncedAt } = sync.getStatus();
+    if (!configured) {
+      return h('section', { class: 'card' },
+        h('h2', {}, 'Cloud sync (Firebase)'),
+        h('p', { class: 'muted small' }, 'Paste your Firebase project keys into js/firebase/firebaseConfig.js to enable Google Sign-In and cross-device Firestore sync.'));
+    }
+    if (!available) {
+      return h('section', { class: 'card' },
+        h('h2', {}, 'Cloud sync (Firebase)'),
+        h('p', { class: 'muted small' }, 'Firebase SDK is unavailable offline. Your changes are saved locally and will sync when online.'));
+    }
+    if (!user) {
+      return h('section', { class: 'card' },
+        h('h2', {}, 'Cloud sync (Firebase)'),
+        h('p', { class: 'muted small' }, 'Sign in with Google to back up and sync your reading schedule, progress, and reflections across devices.'),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', class: 'btn primary', onclick: () => sync.signInWithGoogle().catch((e) => ui.toast(e.message, true)) }, 'Sign in with Google')));
+    }
+    const statusText = syncState === 'syncing'
+      ? 'Syncing…'
+      : syncState === 'error'
+        ? `Sync error: ${lastError}`
+        : lastSyncedAt
+          ? `Synced (${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+          : 'Connected';
+    return h('section', { class: 'card' },
+      h('h2', {}, 'Cloud sync (Firebase)'),
+      h('p', {}, `Signed in as ${user.name || user.email || 'Google user'}`),
+      h('p', { class: syncState === 'error' ? 'notice small' : 'muted small' }, statusText),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'btn', onclick: () => sync.syncNow() }, 'Sync now'),
+        h('button', { type: 'button', class: 'btn', onclick: () => sync.signOut().catch((e) => ui.toast(e.message, true)) }, 'Sign out')));
+  }
+
   Agape.views = Agape.views || {};
   Agape.views.settings = () => {
     const { theme, markMissed, reminder } = store.state.settings;
@@ -132,25 +168,19 @@
         h('label', { class: 'field' }, 'Reminder time',
           h('input', { type: 'time', value: reminder.time, onchange: (e) => {
             if (!e.target.value) return;
-            if (save((s) => { s.reminder.time = e.target.value; })) {
-              try { localStorage.removeItem('agape.reminderFired'); } catch {}
-              Agape.reminders.syncSchedule();
-              Agape.reminders.check();
-              ui.toast('Reminder time saved');
-            }
+            if (save((s) => { s.reminder.time = e.target.value; })) { localStorage.removeItem('agape.reminderFired'); Agape.reminders.check(); ui.toast('Reminder time saved'); }
           } })),
         check('Skip the reminder when today is already done', reminder.onlyIfPending, (v) => save((s) => { s.reminder.onlyIfPending = v; })),
         h('button', { type: 'button', class: 'btn', onclick: testNotification }, 'Send test notification'),
         h('p', { class: 'muted small' }, `Permission: ${permission}.`),
-        h('p', { class: 'notice small' }, Agape.dbCore?.isNativeAndroid?.()
-          ? 'Daily reminders use Android local notifications. Delivery timing can still be delayed by device battery optimization or Doze settings.'
-          : 'Reminders are not guaranteed. This web version can only notify you while Agape is open (a background tab may be delayed or paused by your device). If you open it after the set time, you are reminded then. For a dependable alarm, also set one in your phone\'s clock or calendar.')),
+        h('p', { class: 'notice small' }, 'Reminders are not guaranteed. This web version can only notify you while Agape is open (a background tab may be delayed or paused by your device). If you open it after the set time, you are reminded then. For a dependable alarm, also set one in your phone\'s clock or calendar.')),
       h('section', { class: 'card' },
         h('h2', {}, 'Reading schedule'),
         h('p', { class: 'muted' }, count ? `${plural(count, 'day')} saved.` : 'No schedule imported yet.'),
         h('div', { class: 'row' },
           filePicker('Import Excel (.xlsx)', '.xlsx', Agape.importer.fromFile, 'primary'),
           count > 0 && h('button', { type: 'button', class: 'btn', onclick: scheduleTable }, 'Review entries'))),
+      firebaseCard(),
       h('section', { class: 'card' },
         h('h2', {}, 'Your data'),
         h('p', { class: 'muted small' }, 'Everything stays in this browser. Clearing browser data erases it, so export a backup now and then. Backups include your reflections in readable text.'),

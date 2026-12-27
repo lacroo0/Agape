@@ -1,10 +1,8 @@
 /* Offline cache (network first, so updates show up) and notification clicks. */
-const CACHE = 'agape-v3';
+const CACHE = 'agape-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/responsive.css',
   'assets/icons/agape-logo.png', 'js/vendor/read-excel-file.min.js',
-  ...['utils', 'database/schema', 'database/migrations', 'storage/indexedDBAdapter',
-    'database/database', 'database/readingRepository', 'database/progressRepository',
-    'database/reflectionRepository', 'database/settingsRepository', 'storage/storageAdapter',
+  ...['utils', 'firebase/firebaseConfig', 'firebase/firebaseSync',
     'storage', 'stats', 'excel', 'ui', 'dashboard', 'schedule', 'journal',
     'reminders', 'importer', 'settings', 'app'].map((n) => `js/${n}.js`)];
 
