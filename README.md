@@ -1,4 +1,7 @@
 # Agape
+
+> **Agape** (*ἀγάπη*, Greek) is the highest form of love—selfless, unconditional, and sacrificial love, used in the New Testament to describe God's love for humanity and the love believers are called to show one another.
+
 Grow in faith, one day at a time. A personal Bible reading tracker (HTML, CSS, vanilla JavaScript) with optional Firebase Auth & Cloud Firestore sync.
 
 > This project is vibe coded.
