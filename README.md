@@ -4,8 +4,6 @@
 
 Grow in faith, one day at a time. A personal Bible reading tracker (HTML, CSS, vanilla JavaScript) with optional Firebase Auth & Cloud Firestore sync.
 
-> This project is vibe coded.
-
 ## Run it
 - **Live site:** https://agape-3bfe2.web.app
 - **Deploy updates:** `firebase deploy` (configured via `firebase.json`, `firestore.rules`, and `.firebaserc`).
