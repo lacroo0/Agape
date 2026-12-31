@@ -9,7 +9,7 @@
 
   function matches(r) {
     if (dateFilter && r.date !== dateFilter) return false;
-    const haystack = `${r.content} ${r.reference} ${formatDate(r.date)}`.toLowerCase();
+    const haystack = `${r.title || ''} ${r.content} ${r.reference} ${formatDate(r.date)}`.toLowerCase();
     return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
   }
 
@@ -31,6 +31,7 @@
           .map((r) => h('article', { class: 'card entry' },
             h('p', { class: 'eyebrow' }, store.LABELS[r.testament]),
             h('h3', { class: 'reference' }, r.reference || 'No reference'),
+            r.title && h('p', { class: 'entry-title' }, r.title),
             h('p', { class: 'entry-text' }, r.content),
             h('div', { class: 'row' },
               h('button', { type: 'button', class: 'btn', onclick: () => ui.openEditor(r.date, r.testament) }, ui.icon('pen'), 'Edit'),
@@ -70,7 +71,7 @@
       h('div', { class: 'filters' },
         h('label', { class: 'field' }, 'Search',
           h('input', {
-            type: 'search', value: query, placeholder: 'Keyword or reference',
+            type: 'search', value: query, placeholder: 'Title, keyword, or reference',
             oninput: (e) => { query = e.target.value; list.replaceChildren(...results()); },
           })),
         h('label', { class: 'field' }, 'Filter by date',

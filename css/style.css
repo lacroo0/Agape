@@ -195,6 +195,7 @@ main { max-width: 62rem; margin: 0 auto; padding: var(--s4) var(--s4) 7rem; disp
 .reference { font-size: 1.45rem; overflow-wrap: anywhere; }
 .reading.done, .reading.done:hover { background: var(--done); border-color: var(--sage); }
 .excerpt { border-left: 3px solid var(--sage); padding-left: var(--s3); white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.entry-title { font-weight: 600; color: var(--heading); font-size: 1.05rem; overflow-wrap: anywhere; }
 .entry-text { white-space: pre-wrap; overflow-wrap: anywhere; font: 1.05rem/1.7 var(--serif); }
 .empty { align-items: center; text-align: center; padding: var(--s6) var(--s4); } .empty .icon { width: 3rem; height: 3rem; color: var(--heading); }
 .notice { background: var(--surface-2); border-radius: var(--radius-s); padding: var(--s3); }

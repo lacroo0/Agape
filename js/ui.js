@@ -77,6 +77,10 @@
     const existing = store.reflectionFor(date, testament);
     const reference = existing?.reference || store.entry(date)?.[testament] || 'No reading assigned';
     const status = h('p', { class: 'muted save-status', role: 'status' }, existing ? 'Saved' : 'Saves automatically as you write');
+    const titleInput = h('input', {
+      type: 'text', placeholder: 'Title (optional)',
+      'aria-label': `Title for reflection on ${reference}`, value: existing?.title || '',
+    });
     const area = h('textarea', {
       class: 'journal-paper', rows: 10, placeholder: 'What stood out to you today?',
       'aria-label': `Reflection on ${reference}`, value: existing?.content || '',
@@ -86,22 +90,24 @@
     const save = () => {
       clearTimeout(timer);
       if (discarded) return;
-      const ok = attempt(() => store.saveReflection(date, testament, area.value));
+      const ok = attempt(() => store.saveReflection(date, testament, area.value, titleInput.value));
       if (!ok) status.textContent = 'Not saved. Copy your text before closing.';
       else if (area.value.trim()) status.textContent = 'Saved';
       else status.textContent = store.reflectionFor(date, testament)
         ? 'Empty text is not saved. Use Delete to remove this reflection.' : 'Nothing to save yet';
     };
-    area.addEventListener('input', () => {
+    const onInput = () => {
       status.textContent = 'Saving…';
       clearTimeout(timer);
       timer = setTimeout(save, 500);
-    });
+    };
+    titleInput.addEventListener('input', onInput);
+    area.addEventListener('input', onInput);
     window.addEventListener('pagehide', save);
 
     const { close } = modal({
       title: reference,
-      body: [h('p', { class: 'muted' }, `${store.LABELS[testament]} · ${formatDate(date)}`), area, status],
+      body: [h('p', { class: 'muted' }, `${store.LABELS[testament]} · ${formatDate(date)}`), titleInput, area, status],
       actions: [
         {
           label: 'Delete', kind: 'danger-text',
@@ -138,6 +144,7 @@
       h('p', { class: 'eyebrow' }, store.LABELS[testament]),
       h('h3', { class: 'reference' }, reference || 'No reading assigned'),
       reference && h('p', { class: 'muted status' }, done ? 'Completed' : 'Pending'),
+      showReflection && reflection && reflection.title && h('p', { class: 'entry-title' }, reflection.title),
       showReflection && reflection && h('p', { class: 'excerpt' }, reflection.content),
       h('div', { class: 'row' },
         reference && h('button', {
