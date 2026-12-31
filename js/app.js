@@ -7,10 +7,12 @@
   let current = 'home';
   let renderedDay = today();
 
+  const THEME_COLORS = { light: '#F1F8F2', parchment: '#FBF7EE', dark: '#17211B' };
+
   function applyTheme() {
     const { theme } = store.state.settings;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#17211B' : '#F1F8F2';
+    document.querySelector('meta[name="theme-color"]').content = THEME_COLORS[theme] || THEME_COLORS.light;
   }
 
   function render() {

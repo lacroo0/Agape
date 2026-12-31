@@ -2,6 +2,7 @@
 (() => {
   const { isDateKey, uid } = Agape.utils;
   const KEY = 'agape.data.v1';
+  const THEMES = ['light', 'parchment', 'dark'];
   const TESTAMENTS = ['oldTestament', 'newTestament'];
   const LABELS = { oldTestament: 'Old Testament', newTestament: 'New Testament / Psalms' };
 
@@ -53,7 +54,7 @@
     });
     const reminder = isObject(settings.reminder) ? settings.reminder : {};
     clean.settings = {
-      theme: settings.theme === 'dark' ? 'dark' : 'light',
+      theme: THEMES.includes(settings.theme) ? settings.theme : 'light',
       markMissed: settings.markMissed === true,
       reminder: {
         enabled: reminder.enabled === true,
