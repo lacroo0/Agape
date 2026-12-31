@@ -46,6 +46,10 @@
 
   function init() {
     store.load();
+    document.querySelector('.brand')?.addEventListener('click', (e) => {
+      ui.celebrate(e.currentTarget);
+      ui.toast('Keep growing in faith, one day at a time.');
+    });
     document.getElementById('nav').append(...SECTIONS.map(([id, label]) =>
       h('a', { href: `#${id}`, 'data-section': id }, ui.icon(id), h('span', {}, label))));
     store.subscribe(render);
