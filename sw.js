@@ -1,5 +1,5 @@
 /* Offline cache (network first, so updates show up) and notification clicks. */
-const CACHE = 'agape-v4';
+const CACHE = 'agape-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/responsive.css',
   'assets/icons/agape-logo.png', 'js/vendor/read-excel-file.min.js',
   ...['utils', 'firebase/firebaseConfig', 'firebase/firebaseSync',

@@ -7,12 +7,17 @@
   let current = 'home';
   let renderedDay = today();
 
-  const THEME_COLORS = { light: '#F1F8F2', parchment: '#FBF7EE', dark: '#17211B' };
+  const META_COLORS = {
+    light: { sage: '#F1F8F2', parchment: '#FBF7EE', galilee: '#F0F6FA', sharon: '#FBF2F4' },
+    dark: { sage: '#17211B', parchment: '#1E1913', galilee: '#141D24', sharon: '#21161A' },
+  };
 
   function applyTheme() {
-    const { theme } = store.state.settings;
+    const { theme, themeColor = 'sage' } = store.state.settings;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = THEME_COLORS[theme] || THEME_COLORS.light;
+    document.documentElement.dataset.themeColor = themeColor;
+    const palette = META_COLORS[theme] || META_COLORS.light;
+    document.querySelector('meta[name="theme-color"]').content = palette[themeColor] || palette.sage;
   }
 
   function render() {
