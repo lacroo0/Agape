@@ -189,14 +189,48 @@
         h('p', { class: 'small muted' }, 'Theme color'),
         (() => {
           const active = THEME_COLOR_OPTIONS.find(([v]) => v === themeColor) || THEME_COLOR_OPTIONS[0];
-          return h('label', { class: 'select-pill' },
+          const wrap = h('div', { class: 'color-dropdown' });
+          const trigger = h('button', {
+            type: 'button',
+            class: 'btn dropdown-trigger',
+            'aria-haspopup': 'listbox',
+            'aria-expanded': 'false',
+            'aria-label': `Theme color: ${active[1]}`,
+            onclick: (e) => {
+              e.stopPropagation();
+              const open = wrap.classList.toggle('open');
+              trigger.setAttribute('aria-expanded', String(open));
+            },
+          },
             h('span', { class: 'swatch-dot', style: `background:${theme === 'dark' ? active[3] : active[2]}` }),
-            h('select', {
-              'aria-label': 'Theme color',
-              value: themeColor,
-              onchange: (e) => save((s) => { s.themeColor = e.target.value; }),
-            }, THEME_COLOR_OPTIONS.map(([value, label]) =>
-              h('option', { value, selected: themeColor === value }, label))));
+            h('span', {}, active[1]),
+            h('span', { class: 'dropdown-chevron', 'aria-hidden': 'true' }, '▾'));
+          const menu = h('div', { class: 'dropdown-menu', role: 'listbox', 'aria-label': 'Theme color' },
+            THEME_COLOR_OPTIONS.map(([value, label, lightDot, darkDot]) =>
+              h('button', {
+                type: 'button',
+                class: 'dropdown-option',
+                role: 'option',
+                'aria-selected': String(themeColor === value),
+                onclick: () => {
+                  wrap.classList.remove('open');
+                  trigger.setAttribute('aria-expanded', 'false');
+                  save((s) => { s.themeColor = value; });
+                },
+              },
+                h('span', { class: 'swatch-dot', style: `background:${theme === 'dark' ? darkDot : lightDot}` }),
+                h('span', {}, label),
+                themeColor === value && h('span', { class: 'dropdown-check', 'aria-hidden': 'true' }, '✓'))));
+          wrap.append(trigger, menu);
+          const closeOutside = (e) => {
+            if (!wrap.isConnected) { document.removeEventListener('click', closeOutside); return; }
+            if (!wrap.contains(e.target)) {
+              wrap.classList.remove('open');
+              trigger.setAttribute('aria-expanded', 'false');
+            }
+          };
+          document.addEventListener('click', closeOutside);
+          return wrap;
         })(),
         check('Show past unread days as "Missed"', markMissed, (v) => save((s) => { s.markMissed = v; }))),
       h('section', { class: 'card' },
