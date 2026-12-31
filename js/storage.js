@@ -2,7 +2,7 @@
 (() => {
   const { isDateKey, uid } = Agape.utils;
   const KEY = 'agape.data.v1';
-  const THEMES = ['light', 'parchment', 'dark'];
+  const THEME_COLORS = ['sage', 'parchment', 'galilee', 'sharon'];
   const TESTAMENTS = ['oldTestament', 'newTestament'];
   const LABELS = { oldTestament: 'Old Testament', newTestament: 'New Testament / Psalms' };
 
@@ -16,7 +16,7 @@
     schedule: {},     // date -> { date, oldTestament, newTestament }
     completions: {},  // date -> { date, oldTestamentCompleted, oldTestamentCompletedAt, ... }
     reflections: [],  // { id, date, testament, reference, content, createdAt, updatedAt }
-    settings: { theme: 'light', markMissed: false, reminder: { enabled: false, time: '06:00', onlyIfPending: true } },
+    settings: { theme: 'light', themeColor: 'sage', markMissed: false, reminder: { enabled: false, time: '06:00', onlyIfPending: true } },
   });
 
   const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -54,7 +54,10 @@
     });
     const reminder = isObject(settings.reminder) ? settings.reminder : {};
     clean.settings = {
-      theme: THEMES.includes(settings.theme) ? settings.theme : 'light',
+      theme: settings.theme === 'dark' ? 'dark' : 'light',
+      themeColor: THEME_COLORS.includes(settings.themeColor)
+        ? settings.themeColor
+        : (settings.theme === 'parchment' ? 'parchment' : 'sage'),
       markMissed: settings.markMissed === true,
       reminder: {
         enabled: reminder.enabled === true,
