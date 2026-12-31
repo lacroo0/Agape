@@ -187,11 +187,17 @@
           h('button', { type: 'button', class: `btn${theme === value ? ' primary' : ''}`, 'aria-pressed': String(theme === value),
             onclick: () => save((s) => { s.theme = value; }) }, label))),
         h('p', { class: 'small muted' }, 'Theme color'),
-        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme color' }, THEME_COLOR_OPTIONS.map(([value, label, lightDot, darkDot]) =>
-          h('button', { type: 'button', class: `btn${themeColor === value ? ' primary' : ''}`, 'aria-pressed': String(themeColor === value),
-            onclick: () => save((s) => { s.themeColor = value; }) },
-            h('span', { class: 'swatch-dot', style: `background:${theme === 'dark' ? darkDot : lightDot}` }),
-            label))),
+        (() => {
+          const active = THEME_COLOR_OPTIONS.find(([v]) => v === themeColor) || THEME_COLOR_OPTIONS[0];
+          return h('label', { class: 'select-pill' },
+            h('span', { class: 'swatch-dot', style: `background:${theme === 'dark' ? active[3] : active[2]}` }),
+            h('select', {
+              'aria-label': 'Theme color',
+              value: themeColor,
+              onchange: (e) => save((s) => { s.themeColor = e.target.value; }),
+            }, THEME_COLOR_OPTIONS.map(([value, label]) =>
+              h('option', { value, selected: themeColor === value }, label))));
+        })(),
         check('Show past unread days as "Missed"', markMissed, (v) => save((s) => { s.markMissed = v; }))),
       h('section', { class: 'card' },
         h('h2', {}, 'Reminders'),
