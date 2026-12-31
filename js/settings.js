@@ -154,6 +154,10 @@
     ['parchment', 'Parchment', '#EBD9B5', '#3D3224'],
     ['galilee', 'Galilee', '#C6E0F5', '#253542'],
     ['sharon', 'Rose of Sharon', '#F2CDD6', '#38262D'],
+    ['hyssop', 'Hyssop', '#DCD0F0', '#2E273B'],
+    ['bethlehem', 'Bethlehem', '#F2E2B3', '#332E20'],
+    ['jordan', 'Jordan', '#BCE5DF', '#243634'],
+    ['cinnamon', 'Cinnamon', '#F2D2C4', '#382823'],
   ];
 
   Agape.views = Agape.views || {};

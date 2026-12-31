@@ -2,7 +2,7 @@
 (() => {
   const { isDateKey, uid } = Agape.utils;
   const KEY = 'agape.data.v1';
-  const THEME_COLORS = ['sage', 'parchment', 'galilee', 'sharon'];
+  const THEME_COLORS = ['sage', 'parchment', 'galilee', 'sharon', 'hyssop', 'bethlehem', 'jordan', 'cinnamon'];
   const TESTAMENTS = ['oldTestament', 'newTestament'];
   const LABELS = { oldTestament: 'Old Testament', newTestament: 'New Testament / Psalms' };
 

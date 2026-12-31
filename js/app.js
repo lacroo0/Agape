@@ -8,8 +8,8 @@
   let renderedDay = today();
 
   const META_COLORS = {
-    light: { sage: '#F1F8F2', parchment: '#FBF7EE', galilee: '#F0F6FA', sharon: '#FBF2F4' },
-    dark: { sage: '#17211B', parchment: '#1E1913', galilee: '#141D24', sharon: '#21161A' },
+    light: { sage: '#F1F8F2', parchment: '#FBF7EE', galilee: '#F0F6FA', sharon: '#FBF2F4', hyssop: '#F6F3FB', bethlehem: '#FCF9EE', jordan: '#EFF8F7', cinnamon: '#FCF4F0' },
+    dark: { sage: '#17211B', parchment: '#1E1913', galilee: '#141D24', sharon: '#21161A', hyssop: '#1A1622', bethlehem: '#1D1A12', jordan: '#141F1E', cinnamon: '#211714' },
   };
 
   function applyTheme() {
