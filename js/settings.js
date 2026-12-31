@@ -112,6 +112,24 @@
     });
   }
 
+  function formatSyncStatus({ syncState, lastError, lastSyncedAt }) {
+    if (syncState === 'syncing') return 'Syncing…';
+    if (syncState === 'error') return `Sync error: ${lastError}`;
+    if (lastSyncedAt) return `Synced (${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+    return 'Connected';
+  }
+
+  function updateSyncStatus() {
+    const el = document.getElementById('firebase-status-text');
+    const sync = Agape.firebaseSync;
+    if (!el || !sync) return;
+    const status = sync.getStatus();
+    el.className = status.syncState === 'error' ? 'notice small' : 'muted small';
+    el.textContent = formatSyncStatus(status);
+  }
+
+  Agape.settings = { updateSyncStatus };
+
   function firebaseCard() {
     const sync = Agape.firebaseSync;
     if (!sync) return null;
@@ -133,17 +151,11 @@
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'btn primary', onclick: () => sync.signInWithGoogle().catch((e) => ui.toast(e.message, true)) }, 'Sign in with Google')));
     }
-    const statusText = syncState === 'syncing'
-      ? 'Syncing…'
-      : syncState === 'error'
-        ? `Sync error: ${lastError}`
-        : lastSyncedAt
-          ? `Synced (${new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
-          : 'Connected';
+    const status = sync.getStatus();
     return h('section', { class: 'card' },
       h('h2', {}, 'Cloud sync (Firebase)'),
       h('p', {}, `Signed in as ${user.name || user.email || 'Google user'}`),
-      h('p', { class: syncState === 'error' ? 'notice small' : 'muted small' }, statusText),
+      h('p', { id: 'firebase-status-text', class: syncState === 'error' ? 'notice small' : 'muted small' }, formatSyncStatus(status)),
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'btn', onclick: () => sync.syncNow() }, 'Sync now'),
         h('button', { type: 'button', class: 'btn', onclick: () => sync.signOut().catch((e) => ui.toast(e.message, true)) }, 'Sign out')));

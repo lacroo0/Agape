@@ -41,7 +41,12 @@
     const changed = next !== current;
     current = next;
     render();
-    if (changed) window.scrollTo(0, 0);
+    if (changed) {
+      const main = document.getElementById('main');
+      main.classList.add('page-enter');
+      setTimeout(() => main.classList.remove('page-enter'), 260);
+      window.scrollTo(0, 0);
+    }
   }
 
   function init() {
@@ -53,8 +58,15 @@
     document.getElementById('nav').append(...SECTIONS.map(([id, label]) =>
       h('a', { href: `#${id}`, 'data-section': id }, ui.icon(id), h('span', {}, label))));
     store.subscribe(render);
+    let lastSyncUid = Agape.firebaseSync?.getStatus?.().user?.uid || null;
     Agape.firebaseSync?.subscribe?.(() => {
-      if (current === 'settings') render();
+      const nextUid = Agape.firebaseSync?.getStatus?.().user?.uid || null;
+      if (nextUid !== lastSyncUid) {
+        lastSyncUid = nextUid;
+        if (current === 'settings') render();
+      } else if (current === 'settings') {
+        Agape.settings?.updateSyncStatus?.();
+      }
     });
     window.addEventListener('hashchange', route);
     window.addEventListener('storage', (e) => { if (e.key === store.KEY || e.key === null) { store.load(); render(); } });
