@@ -1,5 +1,5 @@
 /* Offline cache (network first, so updates show up) and notification clicks. */
-const CACHE = 'agape-v3';
+const CACHE = 'agape-v7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/responsive.css',
   'assets/icons/agape-logo.png', 'js/vendor/read-excel-file.min.js',
   ...['utils', 'database/schema', 'database/migrations', 'storage/indexedDBAdapter',

@@ -8,14 +8,22 @@
   let renderedDay = today();
   let navInitialized = false;
 
+  const META_COLORS = {
+    light: { sage: '#F1F8F2', parchment: '#FBF7EE', galilee: '#F0F6FA', sharon: '#FBF2F4', hyssop: '#F6F3FB', bethlehem: '#FCF9EE', jordan: '#EFF8F7', cinnamon: '#FCF4F0' },
+    dark: { sage: '#17211B', parchment: '#1E1913', galilee: '#141D24', sharon: '#21161A', hyssop: '#1A1622', bethlehem: '#1D1A12', jordan: '#141F1E', cinnamon: '#211714' },
+  };
+
   function applyTheme() {
-    const { theme } = store.state.settings;
+    const { theme, themeColor = 'sage' } = store.state.settings;
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#17211B' : '#F1F8F2';
+    document.documentElement.dataset.themeColor = themeColor;
+    const palette = META_COLORS[theme] || META_COLORS.light;
+    const color = palette[themeColor] || palette.sage;
+    document.querySelector('meta[name="theme-color"]').content = color;
     const statusBar = window.Capacitor?.Plugins?.StatusBar;
     if (statusBar && Agape.dbCore?.isNativeAndroid?.()) {
       statusBar.setStyle({ style: theme === 'dark' ? 'DARK' : 'LIGHT' }).catch(() => {});
-      statusBar.setBackgroundColor({ color: theme === 'dark' ? '#17211B' : '#F1F8F2' }).catch(() => {});
+      statusBar.setBackgroundColor({ color }).catch(() => {});
     }
   }
 

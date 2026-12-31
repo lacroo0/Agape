@@ -10,6 +10,13 @@ window.Agape = window.Agape || {};
       description: 'Initial Agape schema (schedule, progress, reflections, settings)',
       statements: SCHEMA_STATEMENTS,
     },
+    {
+      version: 2,
+      description: 'Add title column to reflections',
+      statements: [
+        "ALTER TABLE reflections ADD COLUMN title TEXT NOT NULL DEFAULT '';",
+      ],
+    },
   ];
 
   /**

@@ -2,14 +2,15 @@
 (() => {
   const { isDateKey, uid } = Agape.utils;
   const KEY = 'agape.data.v1';
+  const THEME_COLORS = ['sage', 'parchment', 'galilee', 'sharon', 'hyssop', 'bethlehem', 'jordan', 'cinnamon'];
   const TESTAMENTS = ['oldTestament', 'newTestament'];
   const LABELS = { oldTestament: 'Old Testament', newTestament: 'New Testament / Psalms' };
 
   const defaults = () => ({
     schedule: {},     // date -> { id?, date, oldTestament, newTestament }
     completions: {},  // date -> { date, oldTestamentCompleted, oldTestamentCompletedAt, ... }
-    reflections: [],  // { id, scheduleId?, date, testament, reference, content, createdAt, updatedAt }
-    settings: { theme: 'light', markMissed: false, reminder: { enabled: false, time: '06:00', onlyIfPending: true } },
+    reflections: [],  // { id, scheduleId?, date, testament, reference, title, content, createdAt, updatedAt }
+    settings: { theme: 'light', themeColor: 'sage', markMissed: false, reminder: { enabled: false, time: '06:00', onlyIfPending: true } },
   });
 
   const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -42,12 +43,13 @@
       }
       return {
         id: text(r.id) || uid(), date: r.date, testament: r.testament, reference: text(r.reference),
-        content: r.content, createdAt: text(r.createdAt), updatedAt: text(r.updatedAt),
+        title: text(r.title), content: r.content, createdAt: text(r.createdAt), updatedAt: text(r.updatedAt),
       };
     });
     const reminder = isObject(settings.reminder) ? settings.reminder : {};
     clean.settings = {
       theme: settings.theme === 'dark' ? 'dark' : 'light',
+      themeColor: THEME_COLORS.includes(settings.themeColor) ? settings.themeColor : 'sage',
       markMissed: settings.markMissed === true,
       reminder: {
         enabled: reminder.enabled === true,
@@ -108,6 +110,7 @@
         date,
         testament: r.testament,
         reference: clean.schedule[date]?.[r.testament] || text(r.reference),
+        title: text(r.title),
         content: r.content,
         createdAt: text(r.created_at ?? r.createdAt),
         updatedAt: text(r.updated_at ?? r.updatedAt),
@@ -121,6 +124,7 @@
     }
     clean.settings = {
       theme: settingsMap.theme === 'dark' ? 'dark' : 'light',
+      themeColor: THEME_COLORS.includes(settingsMap.themeColor) ? settingsMap.themeColor : 'sage',
       markMissed: settingsMap.markMissed === 'true',
       reminder: {
         enabled: settingsMap.reminder_enabled === 'true',
@@ -200,24 +204,26 @@
     });
   }
 
-  function saveReflection(date, testament, content) {
+  function saveReflection(date, testament, content, title = '') {
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
     if (!content.trim()) return;
     const existing = reflectionFor(date, testament);
-    if (existing?.content === content) return;
+    if (existing?.content === content && (existing?.title || '') === cleanTitle) return;
     const now = new Date().toISOString();
     const tempId = existing?.id || uid();
     update((s) => {
       const found = s.reflections.find((r) => r.date === date && r.testament === testament);
-      if (found) Object.assign(found, { content, updatedAt: now });
+      if (found) Object.assign(found, { title: cleanTitle, content, updatedAt: now });
       else s.reflections.push({
         id: tempId, date, testament, reference: entry(date)?.[testament] || '',
-        content, createdAt: now, updatedAt: now,
+        title: cleanTitle, content, createdAt: now, updatedAt: now,
       });
     }, async () => {
       const row = await Agape.readingRepository.ensureScheduleForDate(date);
       const savedId = await Agape.Database.saveReflection({
         scheduleId: row.id,
         testament,
+        title: cleanTitle,
         content,
         createdAt: existing?.createdAt || now,
         updatedAt: now,
@@ -256,9 +262,10 @@
 
   function updateSettings(mutator) {
     update((s) => mutator(s.settings), async () => {
-      const { theme, markMissed, reminder } = state.settings;
+      const { theme, themeColor = 'sage', markMissed, reminder } = state.settings;
       await Promise.all([
         Agape.Database.saveSetting('theme', theme),
+        Agape.Database.saveSetting('themeColor', themeColor),
         Agape.Database.saveSetting('markMissed', String(markMissed)),
         Agape.Database.saveSetting('reminder_enabled', String(reminder.enabled)),
         Agape.Database.saveSetting('reminder_time', reminder.time),
@@ -303,14 +310,16 @@
       schedule_id: r.scheduleId || idByDate.get(r.date) || null,
       reading_date: r.date,
       testament: r.testament,
+      title: r.title || '',
       content: r.content,
       created_at: r.createdAt || '',
       updated_at: r.updatedAt || '',
     }));
 
-    const { theme, markMissed, reminder } = state.settings;
+    const { theme, themeColor = 'sage', markMissed, reminder } = state.settings;
     const settings = [
       { setting_key: 'theme', setting_value: theme },
+      { setting_key: 'themeColor', setting_value: themeColor },
       { setting_key: 'markMissed', setting_value: String(markMissed) },
       { setting_key: 'reminder_enabled', setting_value: String(reminder.enabled) },
       { setting_key: 'reminder_time', setting_value: reminder.time },

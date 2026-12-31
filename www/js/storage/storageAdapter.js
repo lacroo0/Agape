@@ -57,6 +57,7 @@ window.Agape = window.Agape || {};
     const reflections = state.reflections || [];
     const settingsEntries = [
       ['theme', state.settings.theme],
+      ['themeColor', state.settings.themeColor || 'sage'],
       ['markMissed', String(state.settings.markMissed)],
       ['reminder_enabled', String(state.settings.reminder.enabled)],
       ['reminder_time', state.settings.reminder.time],
@@ -112,12 +113,13 @@ window.Agape = window.Agape || {};
           if (!scheduleId) continue;
           const now = new Date().toISOString();
           await sqlite.run(
-            `INSERT INTO reflections (schedule_id, testament, content, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?)
+            `INSERT INTO reflections (schedule_id, testament, title, content, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?)
              ON CONFLICT(schedule_id, testament) DO UPDATE SET
+               title = excluded.title,
                content = excluded.content,
                updated_at = excluded.updated_at;`,
-            [scheduleId, r.testament, r.content, r.createdAt || now, r.updatedAt || now],
+            [scheduleId, r.testament, r.title || '', r.content, r.createdAt || now, r.updatedAt || now],
           );
         }
 
@@ -178,6 +180,7 @@ window.Agape = window.Agape || {};
         await idb.reqToPromise(stores.reflections.put({
           schedule_id: scheduleId,
           testament: r.testament,
+          title: r.title || '',
           content: r.content,
           created_at: r.createdAt || now,
           updated_at: r.updatedAt || now,
@@ -238,6 +241,7 @@ window.Agape = window.Agape || {};
       date: r.reading_date,
       testament: r.testament,
       reference: r.testament === 'oldTestament' ? (r.old_testament || '') : (r.new_testament || ''),
+      title: r.title || '',
       content: r.content,
       createdAt: r.created_at || '',
       updatedAt: r.updated_at || '',
@@ -245,6 +249,9 @@ window.Agape = window.Agape || {};
 
     if (settingsMap.theme === 'dark' || settingsMap.theme === 'light') {
       state.settings.theme = settingsMap.theme;
+    }
+    if (['sage', 'parchment', 'galilee', 'sharon', 'hyssop', 'bethlehem', 'jordan', 'cinnamon'].includes(settingsMap.themeColor)) {
+      state.settings.themeColor = settingsMap.themeColor;
     }
     if (settingsMap.markMissed !== undefined) {
       state.settings.markMissed = settingsMap.markMissed === 'true';

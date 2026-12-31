@@ -44,7 +44,7 @@ window.Agape = window.Agape || {};
 
   Agape.schema = {
     DB_NAME: 'agape',
-    DB_VERSION: 1,
+    DB_VERSION: 2,
     SCHEMA_STATEMENTS,
   };
 })();

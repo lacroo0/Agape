@@ -20,7 +20,8 @@
         at: e.at, date: e.date, text: `Completed ${store.entry(e.date)[e.testament]}`,
       })),
       ...store.state.reflections.map((r) => ({
-        at: r.updatedAt, date: r.date, text: `Reflection on ${r.reference || store.LABELS[r.testament]}`,
+        at: r.updatedAt, date: r.date,
+        text: r.title ? `${r.title} (${r.reference || store.LABELS[r.testament]})` : `Reflection on ${r.reference || store.LABELS[r.testament]}`,
       })),
     ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
 

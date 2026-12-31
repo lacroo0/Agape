@@ -9,7 +9,7 @@ window.Agape = window.Agape || {};
     if (dbCore().getDriverType() === 'sqlite') {
       return dbCore().getSqlite().query(
         `SELECT r.id, r.schedule_id, s.reading_date, s.old_testament, s.new_testament,
-                r.testament, r.content, r.created_at, r.updated_at
+                r.testament, r.title, r.content, r.created_at, r.updated_at
          FROM reflections r
          INNER JOIN reading_schedule s ON s.id = r.schedule_id
          ORDER BY s.reading_date DESC, r.updated_at DESC;`,
@@ -34,7 +34,7 @@ window.Agape = window.Agape || {};
       });
   }
 
-  async function saveReflection({ scheduleId, testament, content, createdAt, updatedAt }) {
+  async function saveReflection({ scheduleId, testament, title = '', content, createdAt, updatedAt }) {
     dbCore().assertInitialized();
     const now = new Date().toISOString();
     const created = createdAt || now;
@@ -42,12 +42,13 @@ window.Agape = window.Agape || {};
 
     if (dbCore().getDriverType() === 'sqlite') {
       const res = await dbCore().getSqlite().run(
-        `INSERT INTO reflections (schedule_id, testament, content, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?)
+        `INSERT INTO reflections (schedule_id, testament, title, content, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(schedule_id, testament) DO UPDATE SET
+           title = excluded.title,
            content = excluded.content,
            updated_at = excluded.updated_at;`,
-        [scheduleId, testament, content, created, updated],
+        [scheduleId, testament, title, content, created, updated],
       );
       return res.lastId;
     }
@@ -57,18 +58,18 @@ window.Agape = window.Agape || {};
       const idx = store.index('schedule_testament');
       const existing = await idb.reqToPromise(idx.get([scheduleId, testament]));
       return idb.reqToPromise(store.put(existing
-        ? { ...existing, content, updated_at: updated }
-        : { schedule_id: scheduleId, testament, content, created_at: created, updated_at: updated }));
+        ? { ...existing, title, content, updated_at: updated }
+        : { schedule_id: scheduleId, testament, title, content, created_at: created, updated_at: updated }));
     });
   }
 
-  async function updateReflection({ id, content, updatedAt }) {
+  async function updateReflection({ id, title = '', content, updatedAt }) {
     dbCore().assertInitialized();
     const updated = updatedAt || new Date().toISOString();
     if (dbCore().getDriverType() === 'sqlite') {
       await dbCore().getSqlite().run(
-        'UPDATE reflections SET content = ?, updated_at = ? WHERE id = ?;',
-        [content, updated, Number(id)],
+        'UPDATE reflections SET title = ?, content = ?, updated_at = ? WHERE id = ?;',
+        [title, content, updated, Number(id)],
       );
       return;
     }
@@ -76,7 +77,7 @@ window.Agape = window.Agape || {};
     await idb.runTransaction(['reflections'], async ({ reflections: store }) => {
       const existing = await idb.reqToPromise(store.get(Number(id)));
       if (existing) {
-        await idb.reqToPromise(store.put({ ...existing, content, updated_at: updated }));
+        await idb.reqToPromise(store.put({ ...existing, title, content, updated_at: updated }));
       }
     });
   }

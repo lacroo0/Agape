@@ -113,18 +113,35 @@
     });
   }
 
+  const THEME_COLOR_OPTIONS = [
+    ['sage', 'Sage', '#C8E6C9', '#29392F'],
+    ['parchment', 'Parchment', '#EBD9B5', '#3D3224'],
+    ['galilee', 'Galilee', '#C6E0F5', '#253542'],
+    ['sharon', 'Rose of Sharon', '#F2CDD6', '#38262D'],
+    ['hyssop', 'Hyssop', '#DCD0F0', '#2E273B'],
+    ['bethlehem', 'Bethlehem', '#F2E2B3', '#332E20'],
+    ['jordan', 'Jordan', '#BCE5DF', '#243634'],
+    ['cinnamon', 'Cinnamon', '#F2D2C4', '#382823'],
+  ];
+
   Agape.views = Agape.views || {};
   Agape.views.settings = () => {
-    const { theme, markMissed, reminder } = store.state.settings;
+    const { theme, themeColor = 'sage', markMissed, reminder } = store.state.settings;
     const count = Object.keys(store.state.schedule).length;
     const permission = notifier.permission();
     return [
       h('header', { class: 'page-header' }, h('h1', {}, 'Settings')),
       h('section', { class: 'card' },
         h('h2', {}, 'Appearance'),
-        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme' }, ['light', 'dark'].map((value) =>
+        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme mode' }, [['light', 'Light'], ['dark', 'Dark']].map(([value, label]) =>
           h('button', { type: 'button', class: `btn${theme === value ? ' primary' : ''}`, 'aria-pressed': String(theme === value),
-            onclick: () => save((s) => { s.theme = value; }) }, value === 'light' ? 'Light' : 'Dark'))),
+            onclick: () => save((s) => { s.theme = value; }) }, label))),
+        h('p', { class: 'small muted' }, 'Theme color'),
+        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme color' }, THEME_COLOR_OPTIONS.map(([value, label, lightDot, darkDot]) =>
+          h('button', { type: 'button', class: `btn${themeColor === value ? ' primary' : ''}`, 'aria-pressed': String(themeColor === value),
+            onclick: () => save((s) => { s.themeColor = value; }) },
+            h('span', { class: 'swatch-dot', style: `background:${theme === 'dark' ? darkDot : lightDot}` }),
+            label))),
         check('Show past unread days as "Missed"', markMissed, (v) => save((s) => { s.markMissed = v; }))),
       h('section', { class: 'card' },
         h('h2', {}, 'Reminders'),
