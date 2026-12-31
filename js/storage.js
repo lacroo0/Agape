@@ -15,7 +15,7 @@
   const defaults = () => ({
     schedule: {},     // date -> { date, oldTestament, newTestament }
     completions: {},  // date -> { date, oldTestamentCompleted, oldTestamentCompletedAt, ... }
-    reflections: [],  // { id, date, testament, reference, content, createdAt, updatedAt }
+    reflections: [],  // { id, date, testament, reference, title, content, createdAt, updatedAt }
     settings: { theme: 'light', themeColor: 'sage', markMissed: false, reminder: { enabled: false, time: '06:00', onlyIfPending: true } },
   });
 
@@ -49,7 +49,7 @@
       }
       return {
         id: text(r.id) || uid(), date: r.date, testament: r.testament, reference: text(r.reference),
-        content: r.content, createdAt: text(r.createdAt), updatedAt: text(r.updatedAt),
+        title: text(r.title), content: r.content, createdAt: text(r.createdAt), updatedAt: text(r.updatedAt),
       };
     });
     const reminder = isObject(settings.reminder) ? settings.reminder : {};
@@ -136,17 +136,18 @@
     });
   }
 
-  function saveReflection(date, testament, content) {
+  function saveReflection(date, testament, content, title = '') {
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
     if (!content.trim()) return;
     const existing = reflectionFor(date, testament);
-    if (existing?.content === content) return;
+    if (existing?.content === content && (existing?.title || '') === cleanTitle) return;
     update((s) => {
       const now = new Date().toISOString();
       const found = s.reflections.find((r) => r.date === date && r.testament === testament);
-      if (found) Object.assign(found, { content, updatedAt: now });
+      if (found) Object.assign(found, { title: cleanTitle, content, updatedAt: now });
       else s.reflections.push({
         id: uid(), date, testament, reference: entry(date)?.[testament] || '',
-        content, createdAt: now, updatedAt: now,
+        title: cleanTitle, content, createdAt: now, updatedAt: now,
       });
     });
   }
