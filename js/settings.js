@@ -158,9 +158,9 @@
       h('header', { class: 'page-header' }, h('h1', {}, 'Settings')),
       h('section', { class: 'card' },
         h('h2', {}, 'Appearance'),
-        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme' }, ['light', 'dark'].map((value) =>
+        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Theme' }, [['light', 'Light'], ['parchment', 'Parchment'], ['dark', 'Dark']].map(([value, label]) =>
           h('button', { type: 'button', class: `btn${theme === value ? ' primary' : ''}`, 'aria-pressed': String(theme === value),
-            onclick: () => save((s) => { s.theme = value; }) }, value === 'light' ? 'Light' : 'Dark'))),
+            onclick: () => save((s) => { s.theme = value; }) }, label))),
         check('Show past unread days as "Missed"', markMissed, (v) => save((s) => { s.markMissed = v; }))),
       h('section', { class: 'card' },
         h('h2', {}, 'Reminders'),
