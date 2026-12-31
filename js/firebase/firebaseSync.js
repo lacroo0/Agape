@@ -9,6 +9,8 @@ window.Agape = window.Agape || {};
   let currentUser = null;
   let unsubscribeSnapshot = null;
   let pushTimer = null;
+  let pendingPush = false;
+  let pushInFlight = 0;
   let applyingRemote = false;
   let syncState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'error'
   let lastError = '';
@@ -36,6 +38,8 @@ window.Agape = window.Agape || {};
 
   async function pushNow(stateSnapshot) {
     if (!db || !currentUser || applyingRemote) return;
+    pendingPush = false;
+    pushInFlight += 1;
     setStatus('syncing');
     try {
       const payload = JSON.parse(JSON.stringify(stateSnapshot || Agape.store.state));
@@ -49,12 +53,15 @@ window.Agape = window.Agape || {};
     } catch (error) {
       console.error('Firebase push failed:', error);
       setStatus('error', error.message || 'Could not sync to Firebase.');
+    } finally {
+      pushInFlight = Math.max(0, pushInFlight - 1);
     }
   }
 
   function schedulePush(stateSnapshot) {
     if (!db || !currentUser || applyingRemote) return;
     clearTimeout(pushTimer);
+    pendingPush = true;
     setStatus('syncing');
     pushTimer = setTimeout(() => pushNow(stateSnapshot), 400);
   }
@@ -65,6 +72,7 @@ window.Agape = window.Agape || {};
       unsubscribeSnapshot = null;
     }
     clearTimeout(pushTimer);
+    pendingPush = false;
   }
 
   function attachSnapshot(user) {
@@ -76,7 +84,7 @@ window.Agape = window.Agape || {};
       if (doc.metadata?.hasPendingWrites) return;
       if (doc.exists) {
         const remote = doc.data()?.data;
-        if (remote) {
+        if (remote && !pendingPush && pushInFlight === 0) {
           applyingRemote = true;
           try {
             Agape.store.applyRemote(remote);
@@ -86,7 +94,7 @@ window.Agape = window.Agape || {};
             applyingRemote = false;
           }
         }
-        setStatus('synced');
+        if (!pendingPush && pushInFlight === 0) setStatus('synced');
       } else if (firstSnap) {
         if (hasLocalData(Agape.store.state)) {
           await pushNow(Agape.store.state);
