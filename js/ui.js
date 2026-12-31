@@ -135,6 +135,25 @@
   };
   const badge = (status) => h('span', { class: `badge ${status}` }, STATUS_LABELS[status]);
 
+  function celebrate(originEl) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = originEl?.getBoundingClientRect?.();
+    const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const layer = h('div', { class: 'sparkle-layer', 'aria-hidden': 'true' });
+    for (let i = 0; i < 10; i++) {
+      const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+      const dist = 28 + Math.random() * 44;
+      const dot = h('span', {
+        class: 'sparkle',
+        style: `left:${cx}px;top:${cy}px;--tx:${Math.round(Math.cos(angle) * dist)}px;--ty:${Math.round(Math.sin(angle) * dist - 14)}px;background:${i % 2 ? 'var(--primary)' : 'var(--partial)'}`,
+      });
+      layer.append(dot);
+    }
+    document.body.append(layer);
+    setTimeout(() => layer.remove(), 750);
+  }
+
   /** One assignment with its own completion toggle and reflection button. */
   function readingCard(date, testament, { showReflection = false } = {}) {
     const reference = store.entry(date)?.[testament] || '';
@@ -149,7 +168,15 @@
       h('div', { class: 'row' },
         reference && h('button', {
           type: 'button', class: `btn ${done ? '' : 'primary'}`, 'data-action': 'toggle',
-          onclick: () => attempt(() => store.setCompleted(date, testament, !done)),
+          onclick: (e) => {
+            const nextDone = !done;
+            if (attempt(() => store.setCompleted(date, testament, nextDone)) && nextDone) {
+              celebrate(e.currentTarget);
+              const assigned = store.TESTAMENTS.filter((t) => store.entry(date)?.[t]);
+              const allDone = assigned.length > 0 && assigned.every((t) => store.isDone(date, t));
+              toast(allDone ? 'All readings for today complete!' : 'Reading completed!');
+            }
+          },
         }, done ? 'Undo' : [icon('check'), 'Mark as completed']),
         (reference || reflection) && h('button', {
           type: 'button', class: 'btn', 'data-action': 'reflect', onclick: () => openEditor(date, testament),
@@ -170,5 +197,5 @@
     h('p', {}, 'Import the Excel workbook and your daily readings will appear here.'),
     h('a', { class: 'btn primary', href: '#settings' }, 'Go to import'));
 
-  Agape.ui = { icon, toast, attempt, modal, confirmDialog, openEditor, readingCard, progressBar, stat, badge, emptySchedule };
+  Agape.ui = { icon, toast, attempt, modal, confirmDialog, openEditor, celebrate, readingCard, progressBar, stat, badge, emptySchedule };
 })();
