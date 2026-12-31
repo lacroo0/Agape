@@ -38,9 +38,9 @@
         'aria-label': `${formatDate(date)}: ${status === 'none' ? 'no reading' : status}`,
         'aria-pressed': String(date === selected),
         onclick: () => { selected = date; rerender(); document.querySelector(`[data-date="${date}"]`)?.focus(); },
-      }, String(day), h('i', { 'aria-hidden': 'true' }, { completed: '✓', partial: '◐', pending: '•', missed: '!' }[status] || '')));
+      }, String(day), h('i', { 'aria-hidden': 'true' }, { completed: '✓', pending: '•', missed: '!' }[status] || '')));
     }
-    const legend = ['completed', 'partial', 'pending', ...(store.state.settings.markMissed ? ['missed'] : [])];
+    const legend = ['completed', 'pending', ...(store.state.settings.markMissed ? ['missed'] : [])];
 
     return h('section', { class: 'card calendar' },
       h('div', { class: 'cal-head' },

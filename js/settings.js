@@ -158,6 +158,8 @@
     ['bethlehem', 'Bethlehem', '#F2E2B3', '#332E20'],
     ['jordan', 'Jordan', '#BCE5DF', '#243634'],
     ['cinnamon', 'Cinnamon', '#F2D2C4', '#382823'],
+    ['manna', 'Manna', '#F0D9B5', '#362A1E'],
+    ['eden', 'Eden', '#CEE8BC', '#2A3725'],
   ];
 
   Agape.views = Agape.views || {};

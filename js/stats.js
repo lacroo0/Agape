@@ -7,13 +7,12 @@
   /** Testaments that actually have an assignment on a date. */
   const assigned = (date) => TESTAMENTS.filter((t) => store.entry(date)?.[t]);
 
-  /** 'none' | 'pending' | 'partial' | 'completed' | 'missed' */
+  /** 'none' | 'pending' | 'completed' | 'missed' */
   function dayStatus(date) {
     const parts = assigned(date);
     if (!parts.length) return 'none';
     const done = parts.filter((t) => store.isDone(date, t)).length;
     if (done === parts.length) return 'completed';
-    if (done) return 'partial';
     return store.state.settings.markMissed && date < today() ? 'missed' : 'pending';
   }
 

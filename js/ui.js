@@ -131,7 +131,7 @@
   }
 
   const STATUS_LABELS = {
-    none: 'No reading', pending: 'Pending', partial: 'Partially completed', completed: 'Completed', missed: 'Missed',
+    none: 'No reading', pending: 'Pending', completed: 'Completed', missed: 'Missed',
   };
   const badge = (status) => h('span', { class: `badge ${status}` }, STATUS_LABELS[status]);
 
