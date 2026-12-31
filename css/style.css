@@ -180,7 +180,8 @@ a { color: var(--heading); }
 .brand { display: flex; align-items: center; justify-content: center; gap: var(--s2); padding: var(--s4) var(--s4) 0; font: 600 1.35rem var(--serif); color: var(--heading); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
 .brand img { width: 48px; height: 48px; object-fit: contain; flex: none; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .brand:active img { transform: scale(.9) rotate(-8deg); }
-main { max-width: 62rem; margin: 0 auto; padding: var(--s4) var(--s4) 7rem; display: flex; flex-direction: column; gap: var(--s4); }
+main { max-width: 62rem; margin: 0 auto; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
+.credits { text-align: center; font-size: .8rem; color: var(--muted); padding: var(--s2) var(--s4) 6.5rem; }
 .page-header { padding-bottom: var(--s1); }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); transition: background-color .2s, border-color .2s, transform .15s, box-shadow .15s; animation: fadeUp .24s ease both; }
